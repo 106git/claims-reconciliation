@@ -1,0 +1,33 @@
+name: Validate engineering demonstrator
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  validate:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-lock.txt
+      - run: python -m pip install .
+      - run: python -m pip check
+      - run: python -m ruff check .
+      - run: python -m mypy modernisation
+      - run: python -m unittest discover -s tests -v
+      - run: python -m unittest discover -s assessment/performance -p test_harness.py -v
+      - run: python -m modernisation demo --fail-first 1
+      - run: python -m modernisation demo --wave 2
+      - run: python scripts/demonstrate.py
+      - run: python -m modernisation casebook --scenario recovery
+      - run: python -m scripts.reporting --full-refresh
+      - run: python -m scripts.verify_reporting
+      - run: python -m scripts.publication --publish-root artifacts/reporting-publication --full-refresh
+      - run: python -m scripts.publication --publish-root artifacts/reporting-publication --resolve
+      - run: node --check modernisation/web/app.js
+      - run: node --check modernisation/web/evidence.js
+      - run: node --check modernisation/web/player.js

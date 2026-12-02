@@ -1,0 +1,15 @@
+name: meridian_insurance
+version: '0.2.0'
+config-version: 2
+profile: meridian_insurance
+model-paths: [models]
+test-paths: [tests]
+target-path: target
+flags:
+  send_anonymous_usage_stats: false
+models:
+  meridian_insurance:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

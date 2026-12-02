@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Insurance claims reconciliation</title><link rel="stylesheet" href="/style.css"><script src="/evidence.js" defer></script><script src="/app.js" defer></script></head>
+<body>
+<aside class="sidebar"><a class="brand" href="#overview"><span class="brand-mark">SQL</span><span>CLAIMS RECONCILIATION<small>DATA OPERATIONS</small></span></a>
+<a class="walkthrough-link" href="/walkthrough">▶ Watch the 2-minute assessment</a><div class="workspace-label">INSURANCE WORKSPACE</div>
+<nav aria-label="Main navigation">
+<button data-view="architecture"><span>⌘</span>Platform architecture</button><button data-view="controlroom"><span>▣</span>Migration control room</button><button data-view="overview" class="selected"><span>◫</span>Operations overview</button>
+<button data-view="claims"><span>⌕</span>Claim explorer</button>
+<button data-view="exceptions"><span>◇</span>Exception workbench <b id="exception-count">0</b></button>
+<button data-view="pipeline"><span>⇄</span>Pipeline & recovery</button>
+<button data-view="models"><span>⊞</span>Models & lineage</button>
+<button data-view="audit"><span>≡</span>Audit trail</button>
+<div class="nav-section">ASSESSMENT EVIDENCE</div>
+<button data-view="migration"><span>▱</span>Spark & migration</button>
+<button data-view="reconciliation"><span>≍</span>Reconciliation</button>
+<button data-view="access"><span>⌑</span>Access-control tests</button>
+<button data-view="recovery"><span>↶</span>Recovery evidence</button>
+</nav>
+<div class="sidebar-foot"><span class="status-dot"></span> Local assessment environment<p>Deterministic synthetic data.<br>No live insurance transactions.</p><div class="version">ENGINEERING CASEBOOK / 02</div></div></aside>
+<div class="shell"><header class="topbar"><div class="breadcrumb">Enterprise modernisation <span>/</span> <strong id="crumb">Operations overview</strong></div>
+<div class="top-actions"><span class="environment">● LOCAL · SYNTHETIC</span><label class="actor-label">Demo persona<select id="actor" aria-label="Demo persona"><option value="operator-1">Operator · Alex</option><option value="reviewer-1">Reviewer · Morgan</option><option value="viewer-1">Viewer · Casey</option></select></label></div></header>
+<main><div class="page-heading"><div><div class="eyebrow">INSURANCE OPERATIONS CONTROL CENTRE</div><h1 id="page-title">From source to certainty.</h1><p id="page-subtitle">Trace every claim. Reconcile every payment. Resolve the exceptions.</p></div><div class="heading-actions"><span id="run-state" class="pill">Connecting</span><button id="refresh" class="secondary">↻ Refresh</button></div></div>
+<div id="notice" class="notice" role="status" hidden></div><div id="error" class="error" role="alert" hidden></div>
+<section id="view-architecture" class="view" hidden></section><section id="view-controlroom" class="view" hidden></section><section id="view-overview" class="view"></section>
+<section id="view-claims" class="view" hidden><div class="panel"><div class="panel-heading"><div><h2>Claim explorer</h2><p>Current valuations, effective policy relationships and payment balances.</p></div><span id="claim-total" class="pill"></span></div>
+<div class="filters"><label>Search claims, policies or customers<input id="claim-search" type="search" placeholder="Try CLM-00001 or a customer name"></label><label>State<select id="claim-state"><option value="">All states</option></select></label><label>Financial control<select id="claim-financial"><option value="">All balances</option><option value="overpaid">Overpaid</option><option value="closed_unsettled">Closed, unsettled</option><option value="balanced">No financial exception</option></select></label></div>
+<div id="claim-table" class="table-wrap"></div><div class="pagination"><button id="prev-page" class="secondary">← Previous</button><span id="page-number"></span><button id="next-page" class="secondary">Next →</button></div></div></section>
+<section id="view-exceptions" class="view" hidden><div class="workbench-layout"><div class="panel"><div class="panel-heading"><div><h2>Validation queue</h2><p>Original source records are preserved.</p></div><span id="queue-total" class="pill amber"></span></div><div id="exception-list"></div></div><div id="exception-detail" class="panel detail-panel"><div class="empty"><span>◇</span><h2>Select an exception</h2><p>Inspect the source, propose a correction and obtain an independent review before replay.</p></div></div></div></section>
+<section id="view-pipeline" class="view" hidden><div id="pipeline-flow"></div><div class="grid-two"><div class="panel"><div class="panel-heading"><div><h2>Execution journal</h2><p>Persisted events from real processing, newest first.</p></div></div><div id="event-table" class="table-wrap compact"></div></div><div class="panel"><div class="panel-heading"><div><h2>Run history</h2><p>Failures remain visible after recovery.</p></div></div><div id="run-table" class="table-wrap compact"></div></div></div></section>
+<section id="view-models" class="view" hidden><div id="model-content"></div></section>
+<section id="view-migration" class="view" hidden></section>
+<section id="view-reconciliation" class="view" hidden></section>
+<section id="view-access" class="view" hidden></section>
+<section id="view-recovery" class="view" hidden></section>
+<section id="view-audit" class="view" hidden><div class="panel"><div class="panel-heading"><div><h2>Change & decision history</h2><p>Proposals, independent reviews, replay outcomes and synthetic journal invocations.</p></div><span class="pill">Persistent audit records</span></div><div id="audit-table" class="table-wrap"></div></div></section>
+<footer>CLAIMS PLATFORM / Synthetic insurance engineering demonstrator <span>SQL-backed results · integer AUD cents · local demo personas</span></footer></main></div>
+<dialog id="trace-dialog"><div class="drawer-top"><div><div class="eyebrow">RECORD-LEVEL LINEAGE</div><h2 id="trace-title">Claim trace</h2></div><button id="close-trace" class="secondary" aria-label="Close claim trace">✕ Close</button></div><div id="trace-content"></div></dialog>
+</body></html>

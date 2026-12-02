@@ -1,0 +1,89 @@
+{
+  "status": "design-only; not an ARM deployment template",
+  "location": "australiaeast",
+  "resourceGroup": "rg-insurance-modernisation-demo",
+  "resources": [
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "name": "<globally-unique-prefix>insmod",
+      "kind": "StorageV2",
+      "sku": "Standard_LRS",
+      "properties": {
+        "minimumTlsVersion": "TLS1_2",
+        "supportsHttpsTrafficOnly": true,
+        "allowBlobPublicAccess": false,
+        "allowSharedKeyAccess": false,
+        "accessTier": "Hot"
+      },
+      "privateContainers": ["sources", "warehouse", "published"],
+      "protection": "7-day blob soft delete; blob versioning; lifecycle expire obsolete snapshots after 30 days"
+    },
+    {
+      "type": "Microsoft.ContainerRegistry/registries",
+      "name": "<globally-unique-prefix>insmodacr",
+      "sku": "Basic",
+      "properties": {"adminUserEnabled": false},
+      "imagePolicy": "Digest-pinned reviewed image, scan before deployment; managed identity pull"
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces",
+      "name": "law-insmod-demo",
+      "sku": "PerGB2018",
+      "retentionDays": 30,
+      "dailyQuotaGb": 0.1
+    },
+    {
+      "type": "Microsoft.App/managedEnvironments",
+      "name": "cae-insmod-demo",
+      "workloadProfile": "Consumption",
+      "logging": "law-insmod-demo"
+    },
+    {
+      "type": "Microsoft.App/jobs",
+      "name": "caj-insmod-pipeline",
+      "triggerType": "Manual",
+      "cpu": 0.5,
+      "memory": "1Gi",
+      "parallelism": 1,
+      "replicaCompletionCount": 1,
+      "replicaRetryLimit": 1,
+      "replicaTimeoutSeconds": 300,
+      "identity": "separate user-assigned pipeline identity",
+      "storageRoles": {
+        "sources": "Storage Blob Data Reader",
+        "warehouse": "Storage Blob Data Contributor",
+        "published": "Storage Blob Data Contributor"
+      },
+      "entrypoint": "Stage 3 adapter: lease checkpoint blob, download, run pipeline and dbt build/tests, upload immutable operational/DuckDB snapshots, Gold JSON and Power BI CSV exports, conditionally update manifest"
+    },
+    {
+      "type": "Microsoft.App/containerApps",
+      "name": "ca-insmod-analytics",
+      "cpu": 0.25,
+      "memory": "0.5Gi",
+      "minReplicas": 0,
+      "maxReplicas": 1,
+      "ingress": {"external": true, "targetPort": 8080, "allowInsecure": false},
+      "authentication": "Entra ID required, tenant restricted, explicit assessment-user allowlist",
+      "identity": "separate user-assigned read-only analytics identity",
+      "storageRoles": {"published": "Storage Blob Data Reader"},
+      "entrypoint": "Stage 3 adapter: serve immutable published Gold JSON and UI; no access to raw sources"
+    },
+    {
+      "type": "Microsoft.Consumption/budgets",
+      "name": "insmod-demo-monthly",
+      "currency": "AUD subscription billing currency assumed",
+      "amount": 25,
+      "thresholdPercentages": [50, 80, 100],
+      "note": "Notification destinations require owner configuration; budget alerts are not spending caps"
+    }
+  ],
+  "additionalControls": [
+    "Separate AcrPull assignments for the two workload identities",
+    "Federated OIDC for an approved future deployment workflow; no stored client secret",
+    "No storage keys or connection-string credentials in code",
+    "Only synthetic payloads, no claims documents or real identities",
+    "RBAC scoped to container for data, resource group for deployment",
+    "Authentication settings and tenant/user assignment tested before permitting ingress"
+  ]
+}

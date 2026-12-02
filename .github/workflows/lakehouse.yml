@@ -1,0 +1,29 @@
+name: Validate migration and lakehouse candidates
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  lakehouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: python -m pip install -r requirements-lock.txt -r requirements-lakehouse.txt
+      - run: python -m pip install .
+      - run: python -m pip check
+      - name: Run the complete isolated assessment and produce a dated pack
+        run: python -m scripts.assessment
+      - name: Exercise managed-table backup and restore adapter locally (not cloud)
+        run: python -m scripts.databricks_local_test --output artifacts/databricks-local-adapter.json
+      - run: python -m scripts.verify_candidates
+      - name: Compile Bicep (no login or deployment)
+        run: az bicep build --file infra/main.bicep --outfile artifacts/main.arm.json
+      - name: Compile Databricks assessment infrastructure (no login or deployment)
+        run: az bicep build --file infra/databricks-assessment.bicep --outfile artifacts/databricks-assessment.arm.json

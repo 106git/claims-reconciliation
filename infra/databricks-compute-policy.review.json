@@ -1,0 +1,21 @@
+{
+  "name": "Meridian single-node assessment only",
+  "definition": {
+    "cluster_type": {"type": "fixed", "value": "job"},
+    "node_type_id": {"type": "fixed", "value": "Standard_D4ds_v6"},
+    "driver_node_type_id": {"type": "fixed", "value": "Standard_D4ds_v6"},
+    "num_workers": {"type": "fixed", "value": 0},
+    "spark_version": {"type": "fixed", "value": "REPLACE_WITH_WORKSPACE_VERIFIED_LTS_KEY"},
+    "runtime_engine": {"type": "fixed", "value": "STANDARD"},
+    "data_security_mode": {"type": "fixed", "value": "SINGLE_USER"},
+    "spark_conf.spark.databricks.cluster.profile": {"type": "fixed", "value": "singleNode"},
+    "spark_conf.spark.master": {"type": "fixed", "value": "local[*]"},
+    "custom_tags.ResourceClass": {"type": "fixed", "value": "SingleNode"},
+    "custom_tags.MeridianProject": {"type": "fixed", "value": "Meridian"},
+    "azure_attributes.availability": {"type": "fixed", "value": "ON_DEMAND_AZURE"},
+    "instance_pool_id": {"type": "forbidden"},
+    "driver_instance_pool_id": {"type": "forbidden"},
+    "dbus_per_hour": {"type": "range", "maxValue": 2.5}
+  },
+  "review_status": "Candidate, not created. Strip review_status and serialize definition for the policy API after approval."
+}

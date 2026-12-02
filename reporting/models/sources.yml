@@ -1,0 +1,17 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: bronze
+        description: Original parsed source content plus separately approved effective payload and validation disposition.
+        columns:
+          - name: raw_id
+            data_tests: [unique, not_null]
+          - name: source
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: [customers, policies, claims, payments]
+          - name: original_payload
+            data_tests: [not_null]

@@ -1,0 +1,79 @@
+version: 2
+models:
+  - name: dim_claim
+    columns:
+      - name: claim_key
+        data_tests: [unique, not_null]
+  - name: dim_customer
+    description: Customer SCD Type 2 history; deterministic hashed version surrogate key.
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+      - name: state
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [NSW, QLD, VIC, WA, SA, ACT, NT, TAS]
+  - name: dim_policy
+    columns:
+      - name: policy_key
+        data_tests: [unique, not_null]
+  - name: dim_date
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+  - name: fact_claim
+    description: One latest accepted valuation per claim; incrementally upserted by changed source hash.
+    columns:
+      - name: claim_key
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_claim')
+                field: claim_key
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: policy_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_policy')
+                field: policy_key
+      - name: date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+  - name: fact_payment
+    description: Append-only payment and reversal transaction fact; claim cohort dimension attribution.
+    columns:
+      - name: payment_key
+        data_tests: [unique, not_null]
+      - name: bank_reference
+        data_tests: [unique, not_null]
+      - name: claim_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fact_claim')
+                field: claim_key
+      - name: date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+  - name: mart_claim_balance
+    columns:
+      - name: claim_key
+        data_tests: [unique, not_null]

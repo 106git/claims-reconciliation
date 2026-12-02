@@ -1,0 +1,10 @@
+# Optional local migration and Spark assessment tooling; separate from the core app.
+deltalake==1.2.1
+pyarrow==21.0.0
+sqlglot==27.20.0
+pyspark==4.0.0
+delta-spark==4.0.0
+arro3-core==0.9.1
+deprecated==3.0.1
+wrapt==2.5.2
+py4j==0.10.9.9

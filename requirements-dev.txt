@@ -1,0 +1,5 @@
+# Exact validation tool versions and their transitive dependencies used for Stage 1.
+mypy==1.15.0
+mypy_extensions==1.1.0
+ruff==0.11.0
+typing_extensions==4.16.0

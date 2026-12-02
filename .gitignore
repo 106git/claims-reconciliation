@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+data/
+artifacts/
+build/
+evidence/demo/warehouse.sqlite
+evidence/demo/sources/
+reporting/target/
+reporting/logs/
+powerbi/**/.pbi/
+powerbi/**/*.pbix.lock
+

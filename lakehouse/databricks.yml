@@ -1,0 +1,161 @@
+# Manual candidate only. No workspace host, grants, resources or schedules are assumed.
+bundle:
+  name: meridian-databricks-assessment
+variables:
+  pipeline_principal:
+    description: Approved service principal application ID
+  reporting_principal:
+    description: Separate approved reporting service principal application ID
+  spark_version:
+    description: Exact approved LTS runtime key from workspace spark-versions API
+  node_type_id:
+    description: Exact approved single-node VM SKU from workspace node-types API
+  policy_id:
+    description: Approved restrictive single-node job-compute policy ID
+  run_id:
+    description: Fresh meridian_ run identifier, never reused
+  source_dir:
+    description: /Volumes/catalog/schema/input_volume/run_id containing the reviewed handoff
+  pipeline_evidence_dir:
+    description: /Volumes/catalog/schema/pipeline_evidence_volume/run_id
+  reporting_evidence_dir:
+    description: Separate /Volumes/catalog/schema/reporting_evidence_volume/run_id
+  work_prefix:
+    description: catalog.work_schema.run_id_work
+  backup_prefix:
+    description: catalog.backup_schema.run_id_backup
+  published_table:
+    description: catalog.published_schema.run_id_claims
+  alert_email:
+    description: Explicitly approved recipient of the deliberate failure probe
+resources:
+  jobs:
+    assessment:
+      name: meridian-synthetic-assessment
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      run_as:
+        service_principal_name: ${var.pipeline_principal}
+      job_clusters:
+        - &cluster
+          job_cluster_key: assessment
+          new_cluster:
+            spark_version: ${var.spark_version}
+            node_type_id: ${var.node_type_id}
+            policy_id: ${var.policy_id}
+            runtime_engine: STANDARD
+            azure_attributes:
+              availability: ON_DEMAND_AZURE
+            num_workers: 0
+            data_security_mode: SINGLE_USER
+            spark_conf:
+              spark.databricks.cluster.profile: singleNode
+              spark.master: local[*]
+            custom_tags:
+              ResourceClass: SingleNode
+              MeridianProject: Meridian
+              Scope: SyntheticAssessment
+      tasks:
+        - task_key: migration_replay_backup_restore
+          job_cluster_key: assessment
+          max_retries: 0
+          timeout_seconds: 900
+          spark_python_task:
+            python_file: ./databricks_assessment.py
+            parameters:
+              - --volume-io
+              - sdk
+              - --mode
+              - assess
+              - --run-id
+              - ${var.run_id}
+              - --expected-principal
+              - ${var.pipeline_principal}
+              - --input
+              - ${var.source_dir}/input.ndjson
+              - --reference
+              - ${var.source_dir}/reference.json
+              - --manifest
+              - ${var.source_dir}/manifest.json
+              - --work-prefix
+              - ${var.work_prefix}
+              - --backup-prefix
+              - ${var.backup_prefix}
+              - --published-table
+              - ${var.published_table}
+              - --evidence
+              - ${var.pipeline_evidence_dir}/assessment.json
+    reporting_probe:
+      name: meridian-reporting-permission-probe
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      run_as:
+        service_principal_name: ${var.reporting_principal}
+      job_clusters:
+        - *cluster
+      tasks:
+        - task_key: observe_actual_reporting_permissions
+          job_cluster_key: assessment
+          max_retries: 0
+          timeout_seconds: 900
+          spark_python_task:
+            python_file: ./databricks_assessment.py
+            parameters:
+              - --volume-io
+              - sdk
+              - --mode
+              - reporting-probe
+              - --run-id
+              - ${var.run_id}
+              - --expected-principal
+              - ${var.reporting_principal}
+              - --work-prefix
+              - ${var.work_prefix}
+              - --backup-prefix
+              - ${var.backup_prefix}
+              - --published-table
+              - ${var.published_table}
+              - --evidence
+              - ${var.reporting_evidence_dir}/permissions.json
+    failure_probe:
+      name: meridian-controlled-monitoring-failure
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      run_as:
+        service_principal_name: ${var.pipeline_principal}
+      email_notifications:
+        on_failure: ["${var.alert_email}"]
+      job_clusters:
+        - *cluster
+      tasks:
+        - task_key: controlled_failure
+          job_cluster_key: assessment
+          max_retries: 0
+          timeout_seconds: 900
+          spark_python_task:
+            python_file: ./databricks_assessment.py
+            parameters:
+              - --volume-io
+              - sdk
+              - --mode
+              - failure-probe
+              - --run-id
+              - ${var.run_id}
+              - --expected-principal
+              - ${var.pipeline_principal}
+              - --work-prefix
+              - ${var.work_prefix}
+              - --backup-prefix
+              - ${var.backup_prefix}
+              - --published-table
+              - ${var.published_table}
+              - --evidence
+              - ${var.pipeline_evidence_dir}/controlled-failure.json
+targets:
+  assessment:
+    default: true
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    # Host is supplied via an approved authenticated profile. No default host or
+    # permission changes are embedded. No job runs on deployment.
