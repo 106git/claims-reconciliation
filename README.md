@@ -1,6 +1,6 @@
 # Insurance claims reconciliation
 
-Joins synthetic customer, policy, claim and payment records in a local warehouse. It preserves source payloads, quarantines invalid records, validates payments and reconciles claim counts and financial totals before publishing reporting models.
+Joins customer, policy, claim and payment records in a local warehouse. It preserves source payloads, quarantines invalid records, validates payments and reconciles claim counts and financial totals before publishing reporting models.
 
 ## Local execution
 
@@ -24,6 +24,16 @@ python -m venv .venv
 
 On other platforms use `.venv/bin/python`. Spark/Delta, SQL Server, Azure Databricks and Power BI have separate prerequisites; the lock above does not configure those services. See [CI](.github/workflows/validate.yml) for the local pipeline and reporting commands.
 
+## External CSV ingestion
+
+[`modernisation/adapters.py`](modernisation/adapters.py) maps messy flat external CSV extracts (formatted currency strings such as `$1,250.50`, mixed Australian/ISO date formats, case/whitespace drift and duplicate rows) into the canonical `customers.json`, `policies.csv` and `claims.json` source contract—while letting genuine domain violations flow through to Bronze → Silver quarantine:
+
+```sh
+python -m modernisation adapt --input examples/sample_claims_feed.csv --root data/external-staged --execute
+```
+
+Any external or anonymised client CSV matching the documented columns can be adapted and reconciled using the same command.
+
 ## Data flow and constraints
 
 [`modernisation/pipeline.py`](modernisation/pipeline.py) reads JSON/CSV snapshots and a paginated HTTP claims journal. Each claims page and cursor commit together. Payload hashes make landing replay-safe. Validation rebuilds accepted records and quarantine, then SQL creates effective-dated customer/policy dimensions, claim facts and payment balances within the publication transaction.
@@ -36,4 +46,4 @@ Ingestion is incremental for the append-only claims journal; file inputs are res
 
 ## Release scope
 
-The repository contains the local application, generated fixtures, SQL and dbt models, and validation tools. Power BI project files and retained deployment receipts are excluded from this source distribution. Cloud templates and adapter checks are provided for technical inspection. The local validation workflow does not deploy to a cloud account.
+The repository contains the local application, external CSV adapter, generated fixtures, SQL and dbt models, and validation tools. Power BI project files and retained deployment receipts are excluded from this source distribution. Cloud templates and adapter checks are provided for technical inspection. The local validation workflow does not deploy to a cloud account. See [LICENSE](LICENSE) for evaluation and review terms.
