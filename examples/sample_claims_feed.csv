@@ -1,0 +1,7 @@
+customer_id,customer_name,state,policy_id,product,annual_premium,policy_effective_date,claim_id,claim_status,incurred_amount,claim_date,revision
+CUS-EXT-01,  Alice   Example , nsw ,POL-EXT-01,motor,"$1,250.00",01/01/2026,CLM-EXT-01,Open,$420.50,15/01/2026,1
+CUS-EXT-02,Ben Example,vic,POL-EXT-02,HOME,980.00,2026/01/05,CLM-EXT-02,closed,"$1,100.25",2026-01-20,1
+CUS-EXT-03,Cara Example,QLD,POL-EXT-03,Motor,"1,450.00",10/01/2026,CLM-EXT-03,open,$275.00,25/01/2026,1
+CUS-EXT-01,  Alice   Example , nsw ,POL-EXT-01,motor,"$1,250.00",01/01/2026,CLM-EXT-01,Open,$420.50,15/01/2026,1
+CUS-EXT-BAD,Invalid State Member,XX,POL-EXT-04,Motor,"$1,000.00",01/01/2026,CLM-EXT-04,open,$100.00,15/01/2026,1
+CUS-EXT-01,  Alice   Example , nsw ,POL-EXT-01,motor,"$1,250.00",01/01/2026,CLM-EXT-NEG,open,-$50.00,28/01/2026,1
