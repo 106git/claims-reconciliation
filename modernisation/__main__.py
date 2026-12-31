@@ -4,16 +4,21 @@ import logging
 import threading
 from pathlib import Path
 
-from modernisation import interface, source_api, operations
+from modernisation import adapters, interface, operations, source_api
 from modernisation.coordination import writer_lock
 from modernisation.pipeline import run
 from modernisation.synthetic import generate
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Synthetic insurance modernisation lab")
-    parser.add_argument("command", choices=["generate", "source", "run", "demo", "serve", "control", "casebook"])
+    parser = argparse.ArgumentParser(description="Insurance claims reconciliation and modernisation")
+    parser.add_argument(
+        "command",
+        choices=["generate", "adapt", "source", "run", "demo", "serve", "control", "casebook"],
+    )
     parser.add_argument("--root", type=Path, default=Path("data/sources"))
+    parser.add_argument("--input", type=Path, help="External CSV feed path for the adapt command")
+    parser.add_argument("--execute", action="store_true", help="Run reconciliation immediately after adapt")
     parser.add_argument("--db", type=Path)
     parser.add_argument("--evidence-root", type=Path, default=Path("evidence"))
     parser.add_argument("--scenario", choices=["normal", "retry", "recovery"], default="normal")
@@ -42,6 +47,29 @@ def main() -> None:
             service.server_close()
     elif args.command == "generate":
         generate(args.root, args.wave)
+    elif args.command == "adapt":
+        if args.input is None:
+            parser.error("--input is required for the adapt command")
+        manifest = adapters.adapt_external_csv(args.input, args.root)
+        if not args.execute:
+            print(json.dumps(manifest, indent=2))
+        else:
+            with writer_lock(args.db):
+                server = source_api.make_server(args.root, 0, args.fail_first)
+                thread = threading.Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    outcome = run(
+                        args.db,
+                        args.root,
+                        f"http://127.0.0.1:{server.server_port}",
+                        args.fail_after_pages,
+                    )
+                    print(json.dumps({"manifest": manifest, "reconciliation": outcome}, indent=2))
+                finally:
+                    server.shutdown()
+                    server.server_close()
+                    thread.join()
     elif args.command == "run":
         print(json.dumps(run(args.db, args.root, args.api_url, args.fail_after_pages), indent=2))
     elif args.command == "demo":
