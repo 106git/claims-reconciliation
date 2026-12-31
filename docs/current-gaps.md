@@ -21,6 +21,8 @@ The 1 December 2026 reporting update uses dbt-core 1.11.17 with sqlparse 0.6.0, 
 
 The optional lakehouse requirements also pin pyarrow 21.0.0. The scanner flags [CVE-2026-25087](https://github.com/advisories/GHSA-rgxp-2hwp-jwgg), patched in Arrow 23.0.1. The advisory explicitly states that the affected C++ IPC pre-buffering API is not exposed through Python bindings. No use of that API was found in this repository, so this is an inventory finding rather than a demonstrated vulnerability in the reviewed Python lakehouse path. Historical assessment success alone does not establish dependency security.
 
-- [Writer coordination and publication](coordination-publication.md)
-- [Historical performance study](performance-assessment.md)
+## Related documentation
 
+- [Architecture overview](architecture.md)
+- [Control centre architecture](control-centre-architecture.md)
+- [Five-minute demonstration](five-minute-demonstration.md)
